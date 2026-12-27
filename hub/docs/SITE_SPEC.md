@@ -7,9 +7,9 @@ Public URL: `https://jofooai.jofoo.tech/guides/`. Served from repo `jofoo-ai-sit
 - Never write the phrases "free AI tools", "tested" (unless a test record exists) or "Proven Results". No emoji in UI copy. Headlines in Title Case. Write "Jofoo AI" with a space.
 - No invented numbers. Show counts only when computed from real content (for example, the guide count).
 - No external requests at runtime except the MailerLite form, which loads only when `PUBLIC_MAILERLITE_FORM_ACTION` is set at build time. With no value set, show a disabled "Newsletter opening soon" block. No analytics scripts, no Google Fonts.
-- Fonts come only from `/public/fonts` (Sora for headings, DM Sans for body, JetBrains Mono for code, IBM Plex Sans Arabic for `lang="ar"`). Colours and spacing come from `src/styles/brand-tokens.css`. Dark ocean theme by default.
+- Fonts come only from `/public/fonts` (Sora for headings, DM Sans for body, JetBrains Mono for code, IBM Plex Sans Arabic for `lang="ar"`). Colours and spacing come from `src/styles/brand-tokens.css`. Light by default, with a light/dark switch saved in the browser.
 - Accessible: semantic HTML, visible focus, contrast AA or better, works with keyboard only, respects `prefers-reduced-motion`.
-- Fast: zero client JS on content pages except small islands for the copy button, the search box and the language switcher.
+- Fast: content is server-rendered and readable without JS. Client JS is limited to the copy button, the search box, the light/dark switch and the card motion (`src/scripts/deck.mjs` on the hub, `src/scripts/guide.mjs` on guides; GSAP is bundled, never loaded from a CDN). With `prefers-reduced-motion` the cards lie flat and still.
 
 ## Languages
 - English at `/guides/...` and Arabic at `/guides/ar/...`, using Astro i18n (`defaultLocale: 'en'`, `locales: ['en','ar']`, `prefixDefaultLocale: false`).
@@ -37,7 +37,7 @@ Put **one** sample guide in `src/content/guides/{en,ar}/sample-guide.mdx` with `
 Guide URLs: `/guides/<slug>/` and `/guides/ar/<slug>/`.
 In order:
 1. Breadcrumbs
-2. Coded Cover banner, then H1 (title)
+2. H1 (title), with the coded Cover card beside it
 3. Promise line
 4. Meta strip: "Verified on {date}", cost, time, level, tools
 5. TLDR (from the MDX body)
@@ -58,7 +58,7 @@ Routes below are relative to `/guides/` (English) or `/guides/ar/` (Arabic).
   - Pagefind search box
   - Quick chips: top 6 primaryKeywords by most recent
   - Pillar filter buttons (client-side filter, URL `?pillar=`)
-  - Grid of guide cards (title, description, pillar, time)
+  - Deck of guide cards (front: art, pillar, time, title; back: description and link). Throw, flip, previous/next, or lay all cards out. A plain grid without JS.
   - The real guide count
   - Newsletter block and follow links (YouTube https://www.youtube.com/@jofooai, Instagram https://www.instagram.com/jofooai)
   - Empty state when there are no guides yet: "First guides are on the way. Get them by email."
@@ -80,7 +80,7 @@ Routes below are relative to `/guides/` (English) or `/guides/ar/` (Arabic).
 - `@astrojs/sitemap` with i18n alternates. `robots.txt` is served at the domain root by the deploy job. RSS at `/guides/rss.xml` and `/guides/ar/rss.xml`. `llms.txt` lists the hub, topics and guides with one-line descriptions.
 
 ## Search
-Pagefind runs after `astro build` (`pagefind --site dist`). Index only guide bodies (`data-pagefind-body`), with filters for pillar and language. The hub search reads `?q=`.
+Pagefind runs after `astro build` (`pagefind --site dist`). Index only guide bodies (`data-pagefind-body`), with filters for pillar and language. Pagefind keeps one index per page language and loads the right one itself. The hub search reads `?q=`.
 
 ## Scripts and checks (package.json)
 - `dev`, `build` (`astro build && pagefind --site dist`), `build:preview` (same with `INCLUDE_DRAFTS=1`, via cross-platform node script, no new dependency), `check` (`astro check`), `test` (`node --test scripts/`).
@@ -114,7 +114,7 @@ Every guide body must use this order: `TLDR`, `Problem`, `Why`, `Fix`, `StepBySt
 
 Required frontmatter: `icon` is one of the 20 names in `src/data/glyphs.ts`; `infographic` contains a nonempty `title` and 3 to 6 `items`, each with `label` (1 to 40 characters) and `detail` (1 to 90 characters). Quote `publishOn` in YAML so it remains a string. Optional `publishOn` is an ISO datetime string with a timezone offset, with or without seconds, for example `2026-11-06T08:00-08:00` or `2026-11-06T08:00:00-08:00`. A value other than 08:00 in America/Los_Angeles produces a warning, not a failure. A guide goes live at the first 08:00 Pacific scheduled run at or after publishOn (or any earlier push to main after publishOn). RSS pubDate and hub ordering use publishOn ?? verifiedOn.
 
-`Cover.astro` renders the pillar label and an original decorative 24x24 stroke SVG on a brand gradient, above each guide title and as a card thumbnail. The H1 remains HTML. `Infographic.astro` follows TLDR automatically using frontmatter, with a figcaption and an ordered list of numbered HTML labels and details. It flows horizontally on wide screens and vertically on narrow screens, follows RTL direction and uses only brand tokens. Graphics require no external requests or animation.
+`Cover.astro` renders the front of a guide card: generated art for the pillar (`src/data/art.ts`, seeded by slug, so it is stable between builds), an original 24x24 stroke SVG, the pillar label, the time and the title. The H1 remains HTML. `Infographic.astro` follows TLDR automatically using frontmatter, with a figcaption and an ordered list of numbered HTML labels and details. It flows horizontally on wide screens and vertically on narrow screens, follows RTL direction and uses only brand tokens. Graphics require no external requests and read the same without animation.
 
 `npm run verify` begins with `scripts/check-structure.mjs`. Missing or out-of-order components and insufficient FAQ entries fail with the file and part. English average sentence length above 20 words produces a warning only. Node unit cases cover structure, schema constraints and publication dates including a guide scheduled tomorrow. Preview acceptance checks the cover, infographic ordered list, localized H2s and CTA position.
 

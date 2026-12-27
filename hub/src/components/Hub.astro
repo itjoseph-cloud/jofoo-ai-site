@@ -1,21 +1,78 @@
 ---
 import {ui,path,type Lang} from '../i18n/ui';
 import {pillars} from '../data/pillars';
-import {guides} from '../lib/guides';
-import Cards from './Cards.astro';
+import {guides,slug} from '../lib/guides';
+import Cover from './guide/Cover.astro';
 import Newsletter from './Newsletter.astro';
 interface Props{lang:Lang}
 const {lang}=Astro.props,t=ui[lang],items=await guides(lang);
 const keywords=[...new Set(items.map(g=>g.data.primaryKeyword))].slice(0,6);
+const total=(key:string)=>items.filter(g=>g.data.pillar===key).length;
 ---
-<section class="hero"><span class="eyebrow">Jofoo AI / {t.home}</span><h1>{t.hero}</h1><p class="lead">{t.intro}</p><form id="search-form" role="search"><label for="search">{t.search}</label><div class="search-row"><input id="search" name="q" type="search" placeholder={t.searchPlaceholder}/><button>{t.search}</button></div></form><div class="chips">{keywords.map(k=><a class="chip" href={`${path(lang)}?q=${encodeURIComponent(k)}`}>{k}</a>)}</div><div id="search-results" aria-live="polite" data-lang={lang} data-loading={t.searching} data-empty={t.noResults} data-error={t.searchUnavailable}></div></section>
-<section aria-label={t.all}><div class="chips" id="filters"><button data-filter="" aria-pressed="true">{t.all}</button>{Object.entries(pillars).map(([key,p])=><button data-filter={key} aria-pressed="false">{p[lang][0]}</button>)}</div>{items.length>0&&<p><span id="guide-count">{items.length}</span> {t.count}</p>}{items.length?<Cards items={items} lang={lang}/>:<p class="empty">{t.empty}</p>}<p id="filter-empty" hidden>{t.noResults}</p><noscript><nav>{Object.entries(pillars).map(([key,p])=><a href={path(lang,`topics/${key}`)}>{p[lang][0]}</a>)}</nav></noscript></section><Newsletter lang={lang}/><h2>{t.follow}</h2><nav><a href="https://www.youtube.com/@jofooai">YouTube</a><a href="https://www.instagram.com/jofooai">Instagram</a></nav>
+<div class="hub"><section class="table"><div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+<h1>{t.hero.split(' ').map((word,i)=><Fragment><span class="w" style={`--i:${i}`}>{word}</span>{' '}</Fragment>)}</h1>
+<p class="intro">{t.intro}</p>
+<div class="tools"><div class="search-wrap"><form id="search-form" class="search" role="search"><label class="sr" for="search">{t.search}</label><input id="search" name="q" type="search" placeholder={t.searchPlaceholder} autocomplete="off"/><button>{t.search}</button></form><div id="search-results" class="results" aria-live="polite" data-loading={t.searching} data-empty={t.noResults} data-error={t.searchUnavailable}></div></div>
+<div class="chips">{keywords.map(k=><a data-chip={k} href={`${path(lang)}?q=${encodeURIComponent(k)}`}>{k}</a>)}</div></div>
+{items.length>0&&<div class="deck-zone" role="group" aria-label={t.deck}>
+<div class="deck">{items.map(g=><article class="pc" data-guide-card data-pillar={g.data.pillar}><div class="breathe"><div class="flip"><a class="face front" href={path(lang,slug(g))}><Cover guide={g}/></a><div class="face back"><p class="kick">{pillars[g.data.pillar][lang][0]}</p><h2>{g.data.title}</h2><p class="desc">{g.data.description}</p><a class="btn" href={path(lang,slug(g))}>{t.open}</a><button type="button" class="unflip">{t.flip}</button></div></div></div></article>)}</div>
+<div class="dealer"><button type="button" class="key round" data-deck="prev" aria-label={t.prev}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="key" data-deck="flip">{t.flip}</button><a class="key solid" data-open href={path(lang,slug(items[0]))}>{t.open}</a><button type="button" class="key round" data-deck="next" aria-label={t.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<p class="sr" aria-live="polite" data-live></p>
+</div>}
+<div class="suits"><div class="filters" id="filters" role="group" aria-label={t.topics}><button type="button" data-filter="" aria-pressed="true">{t.all}{items.length>0&&<small>{items.length}</small>}</button>{Object.entries(pillars).map(([key,p])=><button type="button" data-filter={key} aria-pressed="false">{p[lang][0]}{items.length>0&&<small>{total(key)}</small>}</button>)}</div>
+<noscript><nav class="row">{Object.entries(pillars).map(([key,p])=><a href={path(lang,`topics/${key}`)}>{p[lang][0]}</a>)}</nav></noscript>
+{items.length?<div class="suits-foot"><p class="count"><span id="guide-count">{items.length}</span> {t.count}</p><button type="button" class="key spreader" data-deck="spread" data-spread={t.spread} data-stack={t.stack} aria-pressed="false">{t.spread}</button><p class="hint">{t.hint}</p></div>:<p class="empty">{t.empty}</p>}
+<p id="filter-empty" class="empty" hidden>{t.noResults}</p></div>
+<svg class="surf" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60q75-50 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V120H0z"/><path d="M0 84q100-44 200 0t200 0t200 0t200 0t200 0t200 0t200 0t200 0V120H0z"/></svg></section>
+<script is:inline>
+// Hold the table for the opening deal; if the deck script never arrives, show every card in a plain grid.
+(hub=>{hub.classList.add('dealing');setTimeout(()=>hub.classList.remove('dealing'),6000);})(document.querySelector('.hub'));
+</script>
+<section class="under"><Newsletter lang={lang}/><div class="follow"><h2>{t.follow}</h2><nav class="row"><a class="btn" href="https://www.youtube.com/@jofooai">YouTube</a><a class="btn" href="https://www.instagram.com/jofooai">Instagram</a></nav></div></section></div>
 <script>
 import {BASE_URL,asset} from '../lib/site.mjs';
+import {mountDeck} from '../scripts/deck.mjs';
 const input=document.querySelector<HTMLInputElement>('#search')!;const results=document.querySelector<HTMLElement>('#search-results')!;
+const cards=[...document.querySelectorAll<HTMLElement>('[data-guide-card]')];
+const deck=cards.length?mountDeck(document.querySelector<HTMLElement>('.hub')!):undefined;
 let request=0;
-async function search(){const version=++request;const q=input.value.trim();const url=new URL(location.href);q?url.searchParams.set('q',q):url.searchParams.delete('q');history.replaceState(null,'',url);results.replaceChildren();if(!q)return;if(document.querySelectorAll('[data-guide-card]').length===0){results.textContent=results.dataset.empty!;return;}results.textContent=results.dataset.loading!;try{const modulePath=asset('pagefind/pagefind.js');const pagefind=await import(/* @vite-ignore */ modulePath);await pagefind.options({baseUrl:BASE_URL});const response=await pagefind.search(q,{filters:{language:results.dataset.lang}});const matches=await Promise.all(response.results.map((r:{data:()=>Promise<{url:string;meta:{title:string}}>})=>r.data()));if(version!==request)return;results.replaceChildren();if(!matches.length)results.textContent=results.dataset.empty!;for(const match of matches){const p=document.createElement('p');const a=document.createElement('a');a.href=match.url;a.textContent=match.meta.title;p.append(a);results.append(p);}}catch{if(version===request)results.textContent=results.dataset.error!;}}
-function filter(value:string){document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===value)));let count=0;document.querySelectorAll<HTMLElement>('[data-guide-card]').forEach(card=>{card.hidden=!!value&&card.dataset.pillar!==value;if(!card.hidden)count++;});const counter=document.querySelector('#guide-count');if(counter)counter.textContent=String(count);document.querySelector<HTMLElement>('#filter-empty')!.hidden=count>0||!value||!counter;const url=new URL(location.href);value?url.searchParams.set('pillar',value):url.searchParams.delete('pillar');history.replaceState(null,'',url);}
-document.querySelector('#search-form')!.addEventListener('submit',e=>{e.preventDefault();void search();});document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b=>b.addEventListener('click',()=>filter(b.dataset.filter!)));
-const params=new URLSearchParams(location.search);input.value=params.get('q')??'';const initial=params.get('pillar')??'';if([...document.querySelectorAll<HTMLElement>('[data-filter]')].some(b=>b.dataset.filter===initial))filter(initial);if(input.value)void search();
+async function search(){
+  const version=++request;const q=input.value.trim();const url=new URL(location.href);
+  q?url.searchParams.set('q',q):url.searchParams.delete('q');history.replaceState(null,'',url);
+  results.replaceChildren();
+  if(!q){deck?.find([]);return;}
+  if(!cards.length){results.textContent=results.dataset.empty!;return;}
+  results.textContent=results.dataset.loading!;
+  try{
+    const modulePath=asset('pagefind/pagefind.js');const pagefind=await import(/* @vite-ignore */ modulePath);await pagefind.options({baseUrl:BASE_URL});
+    const response=await pagefind.search(q); // Pagefind loads only the index for the page's own language
+    const matches=await Promise.all(response.results.map((r:{data:()=>Promise<{url:string;meta:{title:string}}>})=>r.data()));
+    if(version!==request)return;
+    results.replaceChildren();if(!matches.length)results.textContent=results.dataset.empty!;
+    const found:HTMLElement[]=[];
+    for(const match of matches){
+      const a=document.createElement('a');a.href=match.url;a.textContent=match.meta.title;
+      const card=cards.find(c=>c.querySelector('a')!.getAttribute('href')===match.url);
+      if(card){found.push(card);a.prepend(card.querySelector('.corner svg')!.cloneNode(true));}
+      results.append(a);
+    }
+    deck?.find(found);
+  }catch{if(version===request)results.textContent=results.dataset.error!;}
+}
+function filter(value:string){
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===value)));
+  let count=0;for(const card of cards){card.hidden=!!value&&card.dataset.pillar!==value;if(!card.hidden)count++;}
+  const counter=document.querySelector('#guide-count');if(counter)counter.textContent=String(count);
+  document.querySelector<HTMLElement>('#filter-empty')!.hidden=count>0||!value||!counter;
+  const url=new URL(location.href);value?url.searchParams.set('pillar',value):url.searchParams.delete('pillar');history.replaceState(null,'',url);
+  deck?.refresh();
+}
+let typing=0;
+input.addEventListener('input',()=>{clearTimeout(typing);typing=window.setTimeout(search,250);});
+document.querySelector('#search-form')!.addEventListener('submit',e=>{e.preventDefault();clearTimeout(typing);input.focus();void search();});
+document.querySelectorAll<HTMLAnchorElement>('[data-chip]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();input.value=a.dataset.chip!;input.focus();void search();}));
+document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b=>b.addEventListener('click',()=>filter(b.dataset.filter!)));
+const params=new URLSearchParams(location.search);input.value=params.get('q')??'';const initial=params.get('pillar')??'';
+filter([...document.querySelectorAll<HTMLElement>('[data-filter]')].some(b=>b.dataset.filter===initial)?initial:'');
+if(input.value){input.focus();void search();}
 </script>
