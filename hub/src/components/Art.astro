@@ -1,0 +1,7 @@
+---
+import {art} from '../data/art';
+import {slug,type Guide} from '../lib/guides';
+interface Props {guide:Guide}
+const {guide}=Astro.props;
+---
+<svg class="art" viewBox="0 0 300 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" set:html={art(guide.data.pillar,slug(guide))}/>
