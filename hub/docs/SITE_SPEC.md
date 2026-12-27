@@ -60,7 +60,7 @@ Routes below are relative to `/guides/` (English) or `/guides/ar/` (Arabic).
   - Pillar filter buttons (client-side filter, URL `?pillar=`)
   - Deck of guide cards (front: art, pillar, time, title; back: description and link). Throw, flip, previous/next, or lay all cards out. A plain grid without JS.
   - The real guide count
-  - Newsletter block and follow links (YouTube https://www.youtube.com/@jofooai, Instagram https://www.instagram.com/jofooai)
+  - Newsletter block and follow links (the profiles in `src/data/profiles.ts`, all `jofooaiguides`)
   - Empty state when there are no guides yet: "First guides are on the way. Get them by email."
 - **`/topics/<pillar>/`:** cluster hub with an intro paragraph from `src/data/pillars.ts` (en and ar) and the guides in that pillar.
 - **`/prompts/`:** every `Prompt` from published guides, collected at build time and linked to its guide, with prompt-packs guides first and a link to that topic.

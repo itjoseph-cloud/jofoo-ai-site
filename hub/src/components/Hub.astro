@@ -1,6 +1,7 @@
 ---
 import {ui,path,type Lang} from '../i18n/ui';
 import {pillars} from '../data/pillars';
+import {profiles} from '../data/profiles';
 import {guides,slug} from '../lib/guides';
 import Cover from './guide/Cover.astro';
 import Newsletter from './Newsletter.astro';
@@ -28,7 +29,7 @@ const total=(key:string)=>items.filter(g=>g.data.pillar===key).length;
 // Hold the table for the opening deal; if the deck script never arrives, show every card in a plain grid.
 (hub=>{hub.classList.add('dealing');setTimeout(()=>hub.classList.remove('dealing'),6000);})(document.querySelector('.hub'));
 </script>
-<section class="under"><Newsletter lang={lang}/><div class="follow"><h2>{t.follow}</h2><nav class="row"><a class="btn" href="https://www.youtube.com/@jofooai">YouTube</a><a class="btn" href="https://www.instagram.com/jofooai">Instagram</a></nav></div></section></div>
+<section class="under"><Newsletter lang={lang}/><div class="follow"><h2>{t.follow}</h2><nav class="row">{profiles.map(([name,href])=><a class="btn" href={href}>{name}</a>)}</nav></div></section></div>
 <script>
 import {BASE_URL,asset} from '../lib/site.mjs';
 import {mountDeck} from '../scripts/deck.mjs';

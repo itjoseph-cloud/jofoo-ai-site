@@ -12,6 +12,7 @@ import Newsletter from '../components/Newsletter.astro';
 import Prompt from '../components/guide/Prompt.astro';
 import {ui,path,absolute,type Lang} from '../i18n/ui';
 import {pillars} from '../data/pillars';
+import {profiles} from '../data/profiles';
 import {guides,slug,extractPrompts,type Guide} from '../lib/guides';
 export async function getStaticPaths(){await assertGuideSlugs((await getCollection('guides')).map(g=>({lang:g.data.lang,slug:slug(g)})));const items=await guides();return (['en','ar'] as const).flatMap(lang=>[...STATIC_PAGE_SUFFIXES,...Object.keys(pillars).map(p=>`topics/${p}`),...items.filter(g=>g.data.lang===lang).map(g=>slug(g))].map(suffix=>({params:{route:`${lang==='ar'?'ar/':''}${suffix}`||undefined},props:{lang,suffix,guide:items.find(g=>g.data.lang===lang&&suffix===slug(g))}})));}
 interface Props{lang:Lang;suffix:string;guide?:Guide}
@@ -22,7 +23,7 @@ const title=guide?.data.title??(pillar?pillars[pillar][lang][0]:suffix==='prompt
 const description=guide?.data.description??(pillar?pillars[pillar][lang][1]:t.intro);
 const counterpart=guide?findCounterpart(guide,all,process.env.INCLUDE_DRAFTS==='1'):undefined;
 const alternate=guide?(counterpart?counterpart.id.split('/').pop()!:null):suffix;
-const organization={'@type':'Organization',name:'Jofoo AI',url:absolute(path('en')),logo:absolute(asset('brand/logo-on-dark.png'))};
+const organization={'@type':'Organization',name:'Jofoo AI',url:absolute(path('en')),logo:absolute(asset('brand/logo-on-dark.png')),sameAs:profiles.map(([,href])=>href)};
 const jsonld:Record<string,unknown>[]=!suffix?[organization,{'@type':'WebSite',name:'Jofoo AI',url:absolute(path(lang)),potentialAction:{'@type':'SearchAction',target:`${absolute(path(lang))}?q={search_term_string}`,'query-input':'required name=search_term_string'}}]:[];
 if(guide){const d=guide.data;jsonld.push({'@type':'Article',headline:d.title,description:d.description,datePublished:publicationDates(d).published.toISOString(),dateModified:publicationDates(d).modified.toISOString(),inLanguage:lang,author:organization,mainEntityOfPage:absolute(path(lang,suffix)),image:absolute(asset('og-default.png'))},{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:t.home,item:absolute(path(lang))},{'@type':'ListItem',position:2,name:d.title,item:absolute(path(lang,suffix))}]});if(d.faq.length)jsonld.push({'@type':'FAQPage',mainEntity:d.faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))});d.videoIds?.forEach(v=>jsonld.push({'@type':'VideoObject',name:d.title,description:d.description,thumbnailUrl:absolute(asset('og-default.png')),...videoMetadata(v,d.videoUploadDate)}));}
 ---
@@ -32,7 +33,7 @@ if(guide){const d=guide.data;jsonld.push({'@type':'Article',headline:d.title,des
 {suffix==='prompts'&&<><p>{t.promptIntro}</p><a href={path(lang,'topics/prompt-packs')}>{pillars['prompt-packs'][lang][0]}</a>{[...items].sort((a,b)=>Number(b.data.pillar==='prompt-packs')-Number(a.data.pillar==='prompt-packs')).flatMap(g=>extractPrompts(g.body??'').map(p=><section><Prompt label={p.label}>{p.text}</Prompt><a href={path(lang,slug(g))}>{g.data.title}</a></section>))}{!items.length&&<p>{t.empty}</p>}</>}
 {suffix==='newsletter'&&<Newsletter {lang}/>}
 {suffix==='newsletter/thanks'&&<p>{t.thanksBody}</p>}
-{suffix==='links'&&<div class="stack">{items.slice(0,5).map(g=><a href={path(lang,slug(g))}>{g.data.title}</a>)}<a href={path(lang,'newsletter')}>{t.newsletter}</a><a href="https://www.youtube.com/@jofooai">YouTube</a><a href="https://www.instagram.com/jofooai">Instagram</a></div>}
+{suffix==='links'&&<div class="stack">{items.slice(0,5).map(g=><a href={path(lang,slug(g))}>{g.data.title}</a>)}<a href={path(lang,'newsletter')}>{t.newsletter}</a>{profiles.map(([name,href])=><a href={href}>{name}</a>)}</div>}
 {(suffix==='about'||suffix==='editorial-policy')&&<><p class="lead">{suffix==='about'?t.aboutBody:t.policyBody}</p><p>{t.disclosure}</p><a href={path(lang,suffix==='about'?'editorial-policy':'about')}>{suffix==='about'?t.policy:t.about}</a></>}
 </div>}
 </Base>
