@@ -33,7 +33,7 @@ if(guide){const d=guide.data;jsonld.push({'@type':'Article',headline:d.title,des
 {suffix==='prompts'&&<><p>{t.promptIntro}</p><a href={path(lang,'topics/prompt-packs')}>{pillars['prompt-packs'][lang][0]}</a>{[...items].sort((a,b)=>Number(b.data.pillar==='prompt-packs')-Number(a.data.pillar==='prompt-packs')).flatMap(g=>extractPrompts(g.body??'').map(p=><section><Prompt label={p.label}>{p.text}</Prompt><a href={path(lang,slug(g))}>{g.data.title}</a></section>))}{!items.length&&<p>{t.empty}</p>}</>}
 {suffix==='newsletter'&&<Newsletter {lang}/>}
 {suffix==='newsletter/thanks'&&<p>{t.thanksBody}</p>}
-{suffix==='links'&&<div class="stack">{items.slice(0,5).map(g=><a href={path(lang,slug(g))}>{g.data.title}</a>)}<a href={path(lang,'newsletter')}>{t.newsletter}</a>{profiles.map(([name,href])=><a href={href}>{name}</a>)}</div>}
+{suffix==='links'&&<><div class="stack">{profiles.map(([name,href])=><a href={href}>{name}</a>)}<a href={path(lang,'newsletter')}>{t.newsletter}</a></div><h2>{t.latest}</h2><div class="stack">{items.slice(0,5).map(g=><a href={path(lang,slug(g))}>{g.data.title}</a>)}</div></>}
 {(suffix==='about'||suffix==='editorial-policy')&&<><p class="lead">{suffix==='about'?t.aboutBody:t.policyBody}</p><p>{t.disclosure}</p><a href={path(lang,suffix==='about'?'editorial-policy':'about')}>{suffix==='about'?t.policy:t.about}</a></>}
 </div>}
 </Base>

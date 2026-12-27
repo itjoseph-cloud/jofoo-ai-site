@@ -1,23 +1,26 @@
-:root{--bg:#021a3a;--surface:#03234d;--fg:#ffffff;--fg-2:#a9cde0;--accent:#48cae4;--accent-hover:#ade8f4}
+/* Card Deck look for the root pages, matching /guides/. Fonts are the hub's own files. */
+@font-face{font-family:Sora;src:url(guides/fonts/Sora-latin.woff2) format('woff2');font-display:swap;font-weight:100 900}
+@font-face{font-family:'DM Sans';src:url(guides/fonts/DMSans-latin.woff2) format('woff2');font-display:swap;font-weight:100 900}
+:root{--table:#00b4d8;--card:#fff;--edge:#011228;--text:#021a3a;--link:#023e8a;--soft:#ade8f4;--r:26px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:400 1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-header,main,footer{max-width:46rem;margin:0 auto;padding:1.25rem 1rem}
-header img{display:block;height:auto;width:min(16rem,70%)}
-h1,h2{font-family:"Sora",system-ui,sans-serif;line-height:1.2}
-h1{font-size:clamp(1.75rem,5vw,2.5rem);margin:1.5rem 0 .5rem}
-h2{font-size:1.35rem;margin:2rem 0 .5rem}
-p,li{color:var(--fg-2)}
-a{color:var(--accent)}
-a:hover{color:var(--accent-hover)}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-footer{border-top:1px solid var(--surface);margin-top:2rem;font-size:.9rem}
-footer a{margin-right:1rem}
-nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin-top:1rem}
-nav a{text-decoration:none;font-weight:600}
-.button{display:inline-block;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none;padding:.65rem 1.1rem;border-radius:.5rem}
-.button:hover{background:var(--accent-hover);color:var(--bg)}
+body{margin:0;padding:12px clamp(12px,3vw,32px) 32px;background:var(--table);color:var(--text);font:400 18px/1.6 'DM Sans',system-ui,sans-serif}
+header,main,footer{max-width:52rem;margin:0 auto 20px;background:var(--card);border:2px solid var(--edge);border-radius:var(--r);box-shadow:0 5px 0 var(--edge)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;padding:.75rem 1.25rem}
+header img{display:block;height:auto;width:9rem}
+main{padding:clamp(1.25rem,4vw,2.75rem)}
+footer{padding:1rem 1.25rem;font-size:.95rem}
+footer a{display:inline-block;margin-inline-end:1rem}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3rem);margin:0 0 .75rem}
+h2{font-size:1.5rem;margin:2.25rem 0 .5rem}
+a{color:var(--link);text-underline-offset:.2em;overflow-wrap:anywhere}
+a:focus-visible{outline:4px solid var(--edge);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem}
+nav a{color:var(--text);font:700 .95rem Sora,system-ui,sans-serif;text-decoration:none;padding:.35rem 0}
+nav a:hover{text-decoration:underline}
+.button{display:inline-block;background:var(--edge);color:var(--card);font:700 1rem Sora,system-ui,sans-serif;text-decoration:none;padding:.8rem 1.4rem;border-radius:16px;box-shadow:0 5px 0 var(--link)}
 .cards{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:.75rem}
-.cards li{background:var(--surface);border-radius:.6rem;padding:.9rem 1rem}
+.cards li{background:var(--soft);border-radius:16px;padding:1rem 1.1rem}
 .cards span{display:block;margin-top:.25rem;font-size:.95rem}
-code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;color:var(--fg)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
